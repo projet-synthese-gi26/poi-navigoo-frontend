@@ -26,7 +26,7 @@ services:
       - "traefik.http.routers.yowpoint-front.entrypoints=websecure"
       - "traefik.http.routers.yowpoint-front.tls=true"
       - "traefik.http.routers.yowpoint-front.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.yowpoint-front.priority=10"
+      - "traefik.http.routers.yowpoint-front.priority=200"
       - "traefik.http.services.yowpoint-front.loadbalancer.server.port=3000"
 
 networks:
