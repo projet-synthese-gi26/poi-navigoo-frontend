@@ -1,31 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
-import { CarteNonConfiguree, appelCarte, sessionDeTuiles } from "@/lib/maps/yowyob";
+import { CarteNonConfiguree, appelCarte } from "@/lib/maps/yowyob";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Relais de tuiles pour les clients qui ne savent pas porter un jeton
- * eux-mêmes, Leaflet en particulier.
+ * Relais de tuiles pour les clients qui ne savent pas porter la clé eux-mêmes,
+ * Leaflet en particulier.
  *
- * La passerelle exige la clé de l'application sur toute route, jeton de session
- * ou non : l'appel passe donc par `appelCarte`, qui la pose, et le jeton reste
- * en paramètre pour la plateforme elle-même.
+ * Le jeton de session existe pour le navigateur. Ici l'appel est serveur à
+ * serveur : la clé suffit, et le jeton serait même nuisible puisqu'il oblige à
+ * présenter un en-tête `Origin` que le client HTTP de Node ne transmet pas.
  */
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ chemin: string[] }> }) {
   const { chemin } = await params;
   try {
-    const { valeur } = await sessionDeTuiles();
-    // Le jeton est lié à un hôte : la plateforme le compare à l'en-tête Origin,
-    // que le serveur doit donc annoncer lui-même.
-    const r = await appelCarte(
-      `/tiles/tilesets/${chemin.map(encodeURIComponent).join("/")}?token=${encodeURIComponent(valeur)}`,
-      { headers: { Origin: `https://${process.env.MAPS_ORIGIN_HOST ?? "yowpoint.yowyob.com"}` } },
-    );
+    const r = await appelCarte(`/tiles/tilesets/${chemin.map(encodeURIComponent).join("/")}`);
     if (!r.ok) return new NextResponse(null, { status: r.status });
+
     return new NextResponse(await r.arrayBuffer(), {
       status: 200,
       headers: {
-        "Content-Type": r.headers.get("content-type") ?? "application/octet-stream",
+        "Content-Type": r.headers.get("content-type") ?? "application/x-protobuf",
+        ...(r.headers.get("content-encoding")
+          ? { "Content-Encoding": r.headers.get("content-encoding") as string }
+          : {}),
         "Cache-Control": "public, max-age=3600",
       },
     });
