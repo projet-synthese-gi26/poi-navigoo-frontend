@@ -10,7 +10,6 @@ import Image from "next/image";
 import { Star, MapPin as MapPinIcon, Loader2, Database, Map as MapIcon, CheckCircle2 } from "lucide-react";
 
 interface MapProps {
-  apiKey: string;
   pois: POI[];
   onSelectPoi: (poi: POI | null) => void;
   selectedPoi: POI | null;
@@ -109,7 +108,6 @@ const LoadingIndicator = ({ clickPosition, loadingStage }: {
 };
 
 function MapComponent({ 
-  apiKey, 
   pois, 
   onSelectPoi, 
   selectedPoi, 
@@ -250,7 +248,7 @@ function MapComponent({
         {...viewState}
         onMove={evt => setViewState(evt.viewState)}
         style={{ width: "100%", height: "100%" }}
-        mapStyle={`https://api.maptiler.com/maps/${mapStyleType}/style.json?key=${apiKey}`}
+        mapStyle={`/api/map/style/${mapStyleType}`}
         attributionControl={false}
         onClick={handleMapClick}
         mapLib={maplibregl}

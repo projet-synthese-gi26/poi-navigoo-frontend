@@ -29,7 +29,7 @@ import { poiService } from "@/services/poiService";
 import { mediaService } from "@/services/mediaService";
 
 // Clé API MapTiler
-const MAPTILER_API_KEY = "Lr72DkH8TYyjpP7RNZS9"; 
+const MAPTILER_API_KEY = "(cle retiree)"; 
 
 const AMENITIES_OPTIONS = [
   "Wi-Fi", "Parking", "Climatisé", "Terrasse", "Mobile Money", 
@@ -3972,7 +3972,7 @@ const MapComponent = dynamic(() => import("@/components/map/Map"), {
 const SecondarySidebar = dynamic(() => import("@/components/sidebar/SecondarySidebar").then(mod => mod.SecondarySidebar), { ssr: false });
 const DirectionsSidebar = dynamic(() => import("@/components/sidebar/DirectionSidebar").then(mod => mod.DirectionsSidebar), { ssr: false });
 
-const MAPTILER_API_KEY = "Lr72DkH8TYyjpP7RNZS9"; 
+const MAPTILER_API_KEY = "(cle retiree)"; 
 
 export default function Home() {
   // États d'interface
@@ -8865,7 +8865,7 @@ export default function MarketplacePage() {
               {viewMode === "map" && (
                 <div className="h-[600px] rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800 relative">
                   <MapComponent
-                    apiKey="Lr72DkH8TYyjpP7RNZS9"
+                    apiKey="(cle retiree)"
                     pois={filteredPois}
                     selectedPoi={selectedPoi}
                     onSelectPoi={(poi) => setSelectedPoi(poi as PoiWithStats | null)}
@@ -14938,7 +14938,7 @@ import { clsx } from "clsx";
 import { poiService } from "@/services/poiService";
 import { motion } from "framer-motion";
 
-const MAPTILER_API_KEY = "Lr72DkH8TYyjpP7RNZS9";
+const MAPTILER_API_KEY = "(cle retiree)";
 
 const AMENITIES_OPTIONS = [
   "Wi-Fi", "Parking", "Climatisé", "Terrasse", "Mobile Money",
@@ -17727,7 +17727,7 @@ FICHIER: D:\5GI\PoI-Navigoo\poi-navigoo-web\services\geocodingService.ts
 
 import { POI } from "@/types";
 
-const MAPTILER_API_KEY = "Lr72DkH8TYyjpP7RNZS9";
+const MAPTILER_API_KEY = "(cle retiree)";
 
 // Cache pour éviter les requêtes redondantes
 const geocodeCache = new Map<string, Partial<POI>>();

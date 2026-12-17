@@ -23,7 +23,6 @@ export const getRoute = async (
   start: Location,
   end: Location,
   mode: TransportMode = "driving",
-  apiKey: string
 ): Promise<EnrichedRouteStats | null> => {
   try {
     // Conversion du mode pour OSRM
@@ -32,7 +31,7 @@ export const getRoute = async (
     if (mode === "walking") profile = "foot";
 
     // Requête OSRM avec steps=true pour obtenir les instructions
-    const url = `https://router.project-osrm.org/route/v1/${profile}/${start.longitude},${start.latitude};${end.longitude},${end.latitude}?overview=full&geometries=geojson&steps=true`;
+    const url = `/api/map/route?profile=${profile}&slon=${start.longitude}&slat=${start.latitude}&elon=${end.longitude}&elat=${end.latitude}`;
 
     console.log("🚗 Fetching Route:", url);
 
