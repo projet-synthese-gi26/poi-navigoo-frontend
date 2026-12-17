@@ -21,9 +21,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ che
       status: 200,
       headers: {
         "Content-Type": r.headers.get("content-type") ?? "application/x-protobuf",
-        ...(r.headers.get("content-encoding")
-          ? { "Content-Encoding": r.headers.get("content-encoding") as string }
-          : {}),
+        // Surtout pas Content-Encoding : le client HTTP de Node a deja
+        // decompresse le corps, l annoncer compresse le rend illisible.
         "Cache-Control": "public, max-age=3600",
       },
     });
