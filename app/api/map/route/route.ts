@@ -13,7 +13,7 @@ function secondes(duree: unknown): number {
   return (+(j ?? 0) * 86400) + (+(h ?? 0) * 3600) + (+(min ?? 0) * 60) + (+(s ?? 0));
 }
 
-const MODES: Record<string, string> = { driving: "DRIVING", bike: "CYCLING", cycling: "CYCLING", foot: "WALKING", walking: "WALKING" };
+const MODES: Record<string, string> = { driving: "CAR", car: "CAR", bike: "BICYCLE", cycling: "BICYCLE", foot: "PEDESTRIAN", walking: "PEDESTRIAN" };
 
 /**
  * Itinéraire de la plateforme Yowyob, rendu dans la forme que le front
@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
   if (!slon || !slat || !elon || !elat) {
     return NextResponse.json({ code: "InvalidInput", message: "slon, slat, elon et elat sont requis" }, { status: 400 });
   }
-  const mode = MODES[(p.get("profile") ?? "driving").toLowerCase()] ?? "DRIVING";
+  const mode = MODES[(p.get("profile") ?? "driving").toLowerCase()] ?? "CAR";
 
   try {
     const r = await appelCarte("/routing/route", {
@@ -33,8 +33,8 @@ export async function GET(req: NextRequest) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         waypoints: [
-          { latitude: Number(slat), longitude: Number(slon) },
-          { latitude: Number(elat), longitude: Number(elon) },
+          { lat: Number(slat), lon: Number(slon) },
+          { lat: Number(elat), lon: Number(elon) },
         ],
         mode,
       }),

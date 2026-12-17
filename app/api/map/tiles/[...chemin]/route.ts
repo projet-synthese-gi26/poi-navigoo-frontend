@@ -15,8 +15,11 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ che
   const { chemin } = await params;
   try {
     const { valeur } = await sessionDeTuiles();
+    // Le jeton est lié à un hôte : la plateforme le compare à l'en-tête Origin,
+    // que le serveur doit donc annoncer lui-même.
     const r = await appelCarte(
       `/tiles/tilesets/${chemin.map(encodeURIComponent).join("/")}?token=${encodeURIComponent(valeur)}`,
+      { headers: { Origin: `https://${process.env.MAPS_ORIGIN_HOST ?? "yowpoint.yowyob.com"}` } },
     );
     if (!r.ok) return new NextResponse(null, { status: r.status });
     return new NextResponse(await r.arrayBuffer(), {
