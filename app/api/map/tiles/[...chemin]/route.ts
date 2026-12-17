@@ -1,21 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
-import { CarteNonConfiguree, sessionDeTuiles } from "@/lib/maps/yowyob";
+import { CarteNonConfiguree, appelCarte, sessionDeTuiles } from "@/lib/maps/yowyob";
 
 export const dynamic = "force-dynamic";
 
-const MAPS = (process.env.MAPS_BASE_URL ?? "https://map.yowyob.com").replace(/\/+$/, "");
-
 /**
  * Relais de tuiles pour les clients qui ne savent pas porter un jeton
- * eux-mêmes, Leaflet en particulier. Le jeton de session est ajouté ici.
+ * eux-mêmes, Leaflet en particulier.
+ *
+ * La passerelle exige la clé de l'application sur toute route, jeton de session
+ * ou non : l'appel passe donc par `appelCarte`, qui la pose, et le jeton reste
+ * en paramètre pour la plateforme elle-même.
  */
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ chemin: string[] }> }) {
   const { chemin } = await params;
   try {
     const { valeur } = await sessionDeTuiles();
-    const r = await fetch(
-      `${MAPS}/maas-api/v1/tiles/tilesets/${chemin.map(encodeURIComponent).join("/")}?token=${encodeURIComponent(valeur)}`,
-      { cache: "no-store" },
+    const r = await appelCarte(
+      `/tiles/tilesets/${chemin.map(encodeURIComponent).join("/")}?token=${encodeURIComponent(valeur)}`,
     );
     if (!r.ok) return new NextResponse(null, { status: r.status });
     return new NextResponse(await r.arrayBuffer(), {
