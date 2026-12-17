@@ -127,7 +127,10 @@ function avecJeton(style: any, jeton: string): any {
   const prefixe = /^(?:https?:\/\/[^/]+)?\/maas-api\/v1\/tiles\/tilesets\//;
   const marque = (u: unknown) => {
     if (typeof u !== "string") return u;
-    if (prefixe.test(u)) return u.replace(prefixe, "/api/map/tiles/");
+    // Absolue, et non relative : dans son worker, MapLibre construit un objet
+    // URL sans base, et un chemin seul y leve une erreur. La carte restait
+    // alors vide, sans qu une seule tuile soit demandee.
+    if (prefixe.test(u)) return u.replace(prefixe, `https://${ORIGIN_HOST}/api/map/tiles/`);
     return /^https?:\/\//.test(u)
       ? `${u}${u.includes("?") ? "&" : "?"}token=${encodeURIComponent(jeton)}`
       : u;
