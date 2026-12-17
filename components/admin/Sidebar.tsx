@@ -24,6 +24,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate, currentSection = '
   const handleLogout = () => {
     if (confirm("Voulez-vous vraiment vous déconnecter ?")) {
       authService.logout();
+      window.location.href = "/api/auth/sso/logout";
     }
   };
 

@@ -156,6 +156,7 @@ function ProfileContent() {
   // Gestionnaires
   const handleLogout = () => {
     authService.logout();
+    window.location.href = "/api/auth/sso/logout";
   };
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {

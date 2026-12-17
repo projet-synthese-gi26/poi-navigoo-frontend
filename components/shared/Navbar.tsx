@@ -38,6 +38,7 @@ export const Navbar = () => {
 
   const handleLogout = () => {
     authService.logout();
+    window.location.href = "/api/auth/sso/logout";
     setUser(null);
   };
 
