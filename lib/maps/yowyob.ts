@@ -110,17 +110,28 @@ export async function styleDeCarte(vue: string): Promise<unknown> {
     throw new Error(`Style « ${vue} » indisponible (${r.status})`);
   }
   const corps = await r.json();
-  const style = corps?.data ?? corps;
+  const enveloppe = corps?.data ?? corps;
+  // La plateforme rend une enveloppe versionnee dont le style tient dans
+  // `styleJson`, sous forme de chaine, et dont les tuiles sont des chemins
+  // relatifs a son API.
+  const style =
+    typeof enveloppe?.styleJson === "string" ? JSON.parse(enveloppe.styleJson) : enveloppe;
   const { valeur } = await sessionDeTuiles();
   return avecJeton(style, valeur);
 }
 
 /** Ajoute le jeton de session à toute URL de tuiles portée par le style. */
 function avecJeton(style: any, jeton: string): any {
-  const marque = (u: string) =>
-    typeof u === "string" && /^https?:\/\//.test(u)
+  // Chemin relatif de la plateforme : on le route vers notre relais, qui
+  // porte le jeton lui-meme. URL absolue : on y appose le jeton.
+  const prefixe = /^(?:https?:\/\/[^/]+)?\/maas-api\/v1\/tiles\/tilesets\//;
+  const marque = (u: unknown) => {
+    if (typeof u !== "string") return u;
+    if (prefixe.test(u)) return u.replace(prefixe, "/api/map/tiles/");
+    return /^https?:\/\//.test(u)
       ? `${u}${u.includes("?") ? "&" : "?"}token=${encodeURIComponent(jeton)}`
       : u;
+  };
 
   for (const source of Object.values(style?.sources ?? {}) as any[]) {
     if (Array.isArray(source?.tiles)) source.tiles = source.tiles.map(marque);
