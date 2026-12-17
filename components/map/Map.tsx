@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect, useRef, memo, useCallback } from "react";
 import Map, { Marker, NavigationControl, GeolocateControl, ScaleControl, Popup, MapRef, Source, Layer } from "react-map-gl/maplibre";
-import maplibregl, { LngLatBounds } from "maplibre-gl"; 
+import { LngLatBounds } from "maplibre-gl";
 import { POI, Location } from "@/types";
 import { getCategoryConfig } from "@/data/categories";
 import { motion, AnimatePresence } from "framer-motion";
@@ -251,8 +251,10 @@ function MapComponent({
         mapStyle={`/api/map/style/${mapStyleType}`}
         attributionControl={false}
         onClick={handleMapClick}
-        mapLib={maplibregl}
-        reuseMaps={true}
+        // Ni mapLib ni reuseMaps : react-map-gl/maplibre fournit deja le
+        // moteur, et lui en repasser un laissait la carte sans style monte —
+        // le canvas existait, a la bonne taille, mais pas une tuile n etait
+        // demandee, meme en deplacant la carte.
         cooperativeGestures={true}
         maxTileCacheSize={100}
       >
