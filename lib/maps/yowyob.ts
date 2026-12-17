@@ -18,7 +18,7 @@ const sansSlash = (u: string) => u.replace(/\/+$/, "");
 const MAPS_API = `${sansSlash(process.env.MAPS_BASE_URL ?? "https://map.yowyob.com")}/maas-api/v1`;
 const CLIENT_ID = process.env.MAPS_CLIENT_ID ?? "";
 const API_KEY = process.env.MAPS_API_KEY ?? "";
-const ORIGIN_HOST = process.env.MAPS_ORIGIN_HOST ?? "yowpoint.yowyob.com";
+const ORIGIN_HOST = process.env.MAPS_ORIGIN_HOST ?? "poi-dev.yowyob.com";
 const TILESET_IDS = (process.env.MAPS_TILESET_IDS ?? "base")
   .split(",")
   .map((s) => s.trim())

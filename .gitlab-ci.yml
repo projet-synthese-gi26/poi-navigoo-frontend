@@ -7,11 +7,11 @@ variables:
   SERVICE: yowpoint-front
   DOSSIER_DEV: /home/gi/yowpoint-front
   CONTENEUR: yowpoint-front
-  SONDE_DEV: https://yowpoint.yowyob.com/
+  SONDE_DEV: https://poi-dev.yowyob.com/
   COMPOSE: deploy/docker-compose.yowpoint.yml
   SERVICE_COMPOSE: yowpoint-front
 
 deployer-developpement:
   environment:
     name: developpement-yowpoint-front
-    url: https://yowpoint.yowyob.com/
+    url: https://poi-dev.yowyob.com/

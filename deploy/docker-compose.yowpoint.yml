@@ -22,7 +22,7 @@ services:
       - "traefik.enable=true"
       - "traefik.docker.network=yowyob"
       # Priorite plus basse que l API : /poi-api part au backend, le reste ici.
-      - "traefik.http.routers.yowpoint-front.rule=Host(`yowpoint.yowyob.com`)"
+      - "traefik.http.routers.yowpoint-front.rule=Host(`poi-dev.yowyob.com`)"
       - "traefik.http.routers.yowpoint-front.entrypoints=websecure"
       - "traefik.http.routers.yowpoint-front.tls=true"
       - "traefik.http.routers.yowpoint-front.tls.certresolver=letsencrypt"
