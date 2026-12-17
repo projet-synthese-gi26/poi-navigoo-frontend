@@ -3,22 +3,21 @@ import "server-only";
 /**
  * Accès à la Yowyob Location & Maps Platform (map.yowyob.com).
  *
- * Les secrets restent ici : la clé de l'application cliente du noyau et les
- * identifiants du compte de service ne quittent jamais le serveur. Le
- * navigateur ne reçoit qu'un jeton de session de tuiles, lié au domaine et
- * valable quelques minutes, qu'il présente en `?token=` sur les routes brutes.
+ * Le secret reste ici : la clé de l'application cliente ne quitte jamais le
+ * serveur. Le navigateur ne reçoit qu'un jeton de session de tuiles, lié au
+ * domaine et valable quelques minutes, qu'il présente en `?token=` sur les
+ * routes brutes.
+ *
+ * La plateforme tourne en mode passerelle : la clé est contrôlée en amont, qui
+ * pose ensuite les en-têtes de contexte. Aucun jeton d'utilisateur n'est donc
+ * requis, et aucun mot de passe ne séjourne sur le serveur.
  */
 
 const sansSlash = (u: string) => u.replace(/\/+$/, "");
 
 const MAPS_API = `${sansSlash(process.env.MAPS_BASE_URL ?? "https://map.yowyob.com")}/maas-api/v1`;
-const KERNEL_API = sansSlash(
-  process.env.KERNEL_API_URL ?? "https://kernel-core-dev.yowyob.com/kernel-api",
-);
 const CLIENT_ID = process.env.MAPS_CLIENT_ID ?? "";
 const API_KEY = process.env.MAPS_API_KEY ?? "";
-const PRINCIPAL = process.env.MAPS_SERVICE_PRINCIPAL ?? "";
-const PASSWORD = process.env.MAPS_SERVICE_PASSWORD ?? "";
 const ORIGIN_HOST = process.env.MAPS_ORIGIN_HOST ?? "yowpoint.yowyob.com";
 const TILESET_IDS = (process.env.MAPS_TILESET_IDS ?? "base")
   .split(",")
@@ -37,8 +36,6 @@ function exigerConfiguration() {
   const manquantes = [
     ["MAPS_CLIENT_ID", CLIENT_ID],
     ["MAPS_API_KEY", API_KEY],
-    ["MAPS_SERVICE_PRINCIPAL", PRINCIPAL],
-    ["MAPS_SERVICE_PASSWORD", PASSWORD],
   ]
     .filter(([, v]) => !v)
     .map(([k]) => k as string);
@@ -47,46 +44,17 @@ function exigerConfiguration() {
 
 type Jeton = { valeur: string; expireA: number };
 
-let jetonNoyau: Jeton | null = null;
 let session: Jeton | null = null;
 const MARGE_MS = 30_000;
 
 const valide = (j: Jeton | null) => !!j && j.expireA - MARGE_MS > Date.now();
 
-/**
- * Jeton du compte de service. MAAS n'accepte pas d'identité purement
- * applicative : il exige le JWT d'un utilisateur du noyau, d'où ce compte
- * dédié dont le mot de passe vit dans l'environnement du serveur.
- */
-async function jetonDeService(): Promise<string> {
-  exigerConfiguration();
-  if (valide(jetonNoyau)) return jetonNoyau!.valeur;
-
-  const r = await fetch(`${KERNEL_API}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ principal: PRINCIPAL, password: PASSWORD }),
-    cache: "no-store",
-  });
-  if (!r.ok) {
-    throw new Error(`Connexion du compte de service refusée par le noyau (${r.status})`);
-  }
-  const corps = await r.json();
-  const d = corps?.data ?? corps;
-  const acces: string | undefined = d?.accessToken ?? d?.access_token ?? d?.token;
-  if (!acces) throw new Error("Le noyau n'a pas renvoyé de jeton d'accès");
-
-  const secondes = Number(d?.expiresIn ?? d?.expires_in ?? 900);
-  jetonNoyau = { valeur: acces, expireA: Date.now() + secondes * 1000 };
-  return acces;
-}
-
-/** En-têtes d'un appel serveur à serveur : clé de l'application + jeton de service. */
+/** En-têtes d'un appel serveur à serveur : la clé de l'application suffit. */
 async function enTetes(): Promise<Record<string, string>> {
+  exigerConfiguration();
   return {
     "X-Client-Id": CLIENT_ID,
     "X-Api-Key": API_KEY,
-    Authorization: `Bearer ${await jetonDeService()}`,
   };
 }
 
