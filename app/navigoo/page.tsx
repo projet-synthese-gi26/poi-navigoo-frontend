@@ -28,7 +28,6 @@ const MapComponent = dynamic(() => import("@/components/map/Map"), {
 const SecondarySidebar = dynamic(() => import("@/components/sidebar/SecondarySidebar").then(mod => mod.SecondarySidebar), { ssr: false });
 const DirectionsSidebar = dynamic(() => import("@/components/sidebar/DirectionSidebar").then(mod => mod.DirectionsSidebar), { ssr: false });
 
-const MAPTILER_API_KEY = "Lr72DkH8TYyjpP7RNZS9"; 
 
 export default function Home() {
   // États d'interface
@@ -299,7 +298,7 @@ export default function Home() {
     setActiveTransportMode(mode);
     setIsRouteLoading(true);
 
-    const result = await getRoute(userLocation, destination.location, mode, MAPTILER_API_KEY);
+    const result = await getRoute(userLocation, destination.location, mode);
     
     if (result) {
         const tripData = {
@@ -549,16 +548,16 @@ export default function Home() {
                        onClick={() => { toggleMapStyle(); setIsSettingsOpen(false); }}
                        className={`p-4 rounded-xl border-2 flex flex-col items-center gap-3 transition-all ${mapStyle === 'streets-v2' ? 'border-primary bg-primary/5' : 'border-zinc-200 dark:border-zinc-700'}`}
                     >
-                        <div className="w-full h-20 bg-zinc-200 rounded-lg bg-cover bg-center" style={{backgroundImage: "url('https://cloud.maptiler.com/static/img/maps/streets-v2.png')"}}></div>
-                        <span className="font-semibold text-sm text-zinc-700 dark:text-zinc-200">Plan</span>
+                        <div className="w-full h-20 bg-zinc-200 rounded-lg bg-cover bg-center" style={{backgroundImage: "linear-gradient(135deg,#f4f4f5,#d4d4d8)"}}></div>
+                        <span className="font-semibold text-sm text-zinc-700 dark:text-zinc-200">Plan clair</span>
                         {mapStyle === 'streets-v2' && <Check size={16} className="text-primary"/>}
                     </button>
                     <button 
                        onClick={() => { toggleMapStyle(); setIsSettingsOpen(false); }}
                        className={`p-4 rounded-xl border-2 flex flex-col items-center gap-3 transition-all ${mapStyle === 'hybrid' ? 'border-primary bg-primary/5' : 'border-zinc-200 dark:border-zinc-700'}`}
                     >
-                         <div className="w-full h-20 bg-zinc-700 rounded-lg bg-cover bg-center" style={{backgroundImage: "url('https://cloud.maptiler.com/static/img/maps/hybrid.png')"}}></div>
-                        <span className="font-semibold text-sm text-zinc-700 dark:text-zinc-200">Satellite</span>
+                         <div className="w-full h-20 bg-zinc-700 rounded-lg bg-cover bg-center" style={{backgroundImage: "linear-gradient(135deg,#3f3f46,#18181b)"}}></div>
+                        <span className="font-semibold text-sm text-zinc-700 dark:text-zinc-200">Plan sombre</span>
                         {mapStyle === 'hybrid' && <Check size={16} className="text-primary"/>}
                     </button>
                  </div>
@@ -568,7 +567,6 @@ export default function Home() {
 
       <div className="absolute top-0 left-0 w-full h-full z-0 print:block">
         <MapComponent 
-          apiKey={MAPTILER_API_KEY} 
           pois={filteredPois}
           selectedPoi={panelState.type === "details" || panelState.type === "directions" ? panelState.data : null}
           userLocation={userLocation}

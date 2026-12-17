@@ -25,7 +25,6 @@ import { poiService } from "@/services/poiService";
 import { mediaService } from "@/services/mediaService";
 
 // Clé API MapTiler
-const MAPTILER_API_KEY = "Lr72DkH8TYyjpP7RNZS9"; 
 
 const AMENITIES_OPTIONS = [
   "Wi-Fi", "Parking", "Climatisé", "Terrasse", "Mobile Money", 
@@ -511,7 +510,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                                 latitude: formData.location?.latitude || 3.8,
                                 zoom: 14
                             }}
-                            mapStyle={`https://api.maptiler.com/maps/streets-v2/style.json?key=${MAPTILER_API_KEY}`}
+                            mapStyle={"/api/map/style/streets-v2"}
                             scrollZoom={false}
                             dragPan={false}
                             doubleClickZoom={false}
@@ -627,7 +626,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                             latitude: tempLocation.latitude,
                             zoom: 15
                         }}
-                        mapStyle={`https://api.maptiler.com/maps/streets-v2/style.json?key=${MAPTILER_API_KEY}`}
+                        mapStyle={"/api/map/style/streets-v2"}
                         onClick={handleMapClick}
                     >
                         <NavigationControl position="bottom-left" showCompass={false} />

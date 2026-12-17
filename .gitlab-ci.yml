@@ -1,0 +1,17 @@
+include:
+  - project: 'stsafack/yowyob-deploy-agent'
+    ref: main
+    file: '/ci/modele-service.yml'
+
+variables:
+  SERVICE: yowpoint-front
+  DOSSIER_DEV: /home/gi/yowpoint-front
+  CONTENEUR: yowpoint-front
+  SONDE_DEV: https://yowpoint.yowyob.com/
+  COMPOSE: deploy/docker-compose.yowpoint.yml
+  SERVICE_COMPOSE: yowpoint-front
+
+deployer-developpement:
+  environment:
+    name: developpement-yowpoint-front
+    url: https://yowpoint.yowyob.com/

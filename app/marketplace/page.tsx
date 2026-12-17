@@ -466,7 +466,6 @@ export default function MarketplacePage() {
               {viewMode === "map" && (
                 <div className="h-[600px] rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800 relative">
                   <MapComponent
-                    apiKey="Lr72DkH8TYyjpP7RNZS9"
                     pois={filteredPois}
                     selectedPoi={selectedPoi}
                     onSelectPoi={(poi) => setSelectedPoi(poi as PoiWithStats | null)}

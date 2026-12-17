@@ -1,6 +1,5 @@
 import { POI } from "@/types";
 
-const MAPTILER_API_KEY = "Lr72DkH8TYyjpP7RNZS9";
 
 // Cache pour éviter les requêtes redondantes
 const geocodeCache = new Map<string, Partial<POI>>();
@@ -261,7 +260,7 @@ export const reverseGeocode = async (lat: number, lon: number): Promise<Partial<
   try {
     // ÉTAPE 1: MapTiler (rapide, info de base)
     const maptilerPromise = fetch(
-      `https://api.maptiler.com/geocoding/${lon},${lat}.json?key=${MAPTILER_API_KEY}&limit=1`
+      `/api/map/geocode/reverse?lat=${lat}&lon=${lon}`
     ).then(res => res.ok ? res.json() : null);
     
     // ÉTAPE 2: Overpass API (données OSM riches)

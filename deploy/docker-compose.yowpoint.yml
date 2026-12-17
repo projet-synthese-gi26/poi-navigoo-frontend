@@ -1,0 +1,33 @@
+services:
+  yowpoint-front:
+    init: true
+    mem_limit: 768m
+    image: "${APP_IMAGE:?APP_IMAGE requis}"
+    container_name: yowpoint-front
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ >/dev/null 2>&1 || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+    networks: [yowyob]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=yowyob"
+      # Priorite plus basse que l API : /poi-api part au backend, le reste ici.
+      - "traefik.http.routers.yowpoint-front.rule=Host(`yowpoint.yowyob.com`)"
+      - "traefik.http.routers.yowpoint-front.entrypoints=websecure"
+      - "traefik.http.routers.yowpoint-front.tls=true"
+      - "traefik.http.routers.yowpoint-front.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.yowpoint-front.priority=10"
+      - "traefik.http.services.yowpoint-front.loadbalancer.server.port=3000"
+
+networks:
+  yowyob: { external: true, name: yowyob }
