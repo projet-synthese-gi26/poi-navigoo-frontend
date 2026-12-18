@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { estLieuCarte } from "@/lib/maps/lieux";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { POI } from "@/types";
@@ -48,8 +49,10 @@ export const PoiDetailsSidebar = ({
     // Charger les stats d'avis
   useEffect(() => {
       const loadStats = async () => {
-        // Bloquer l'appel API si ID externe
-        if (poi.poi_id.startsWith("external-") || poi.poi_id.startsWith("search-")) {
+        // Bloquer l'appel API si ID externe. Un lieu de la carte n'existe pas
+        // dans notre base : lui demander ses avis ne peut que echouer.
+        if (poi.poi_id.startsWith("external-") || poi.poi_id.startsWith("search-")
+            || estLieuCarte(poi.poi_id)) {
           setStats({ averageRating: 0, reviewCount: 0 });
           return;
         }

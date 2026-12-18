@@ -1,10 +1,11 @@
 "use client";
 
-import { Search, Menu, X, History, MapPin, Navigation2 } from "lucide-react";
+import { Search, Menu, X, History, MapPin, Map, Navigation2 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import clsx from "clsx";
 import { POI } from "@/types";
 import { poiService } from "@/services/poiService";
+import { estLieuCarte, lieuVersPoi, type LieuCarte } from "@/lib/maps/lieux";
 
 interface SearchInputProps {
   onMenuClick: () => void;
@@ -15,6 +16,20 @@ interface SearchInputProps {
   onLocateMe: () => void;
   recentSearches: string[];
   recentPois: POI[];
+}
+
+/** Lieux de la carte, via le relais serveur qui porte la clé d'application. */
+async function chercherDansLaCarte(q: string): Promise<POI[]> {
+  try {
+    const r = await fetch(`/api/map/places?q=${encodeURIComponent(q)}&suggestion=1`);
+    if (!r.ok) return [];
+    const d = await r.json();
+    return ((d?.resultats ?? []) as LieuCarte[])
+      .map(lieuVersPoi)
+      .filter((p): p is POI => p !== null);
+  } catch {
+    return [];
+  }
 }
 
 export const SearchInput = ({
@@ -41,27 +56,34 @@ export const SearchInput = ({
         return;
       }
 
-      try {
-        // Appeler la méthode searchGlobal (Recherche Backend sur Nom/Ville/Keywords)
-        // Note: Assurez-vous d'avoir implémenté searchGlobal dans votre poiService.ts
-        const results = await poiService.searchGlobal(query);
-        
-        if (results && results.length > 0) {
-            setSuggestions(results.slice(0, 8));
-        } else {
-            // Fallback sur le filtrage local si le serveur ne renvoie rien
-            throw new Error("Aucun résultat backend");
-        }
-      } catch (err) {
-        // Fallback local intelligent sur Nom, Ville ou Tags
-        const lowerQuery = query.toLowerCase();
-        const localResults = pois.filter(p => 
-          p.poi_name?.toLowerCase().includes(lowerQuery) ||
-          p.address_city?.toLowerCase().includes(lowerQuery) ||
-          p.poi_keywords?.some(k => k.toLowerCase().includes(lowerQuery))
-        );
-        setSuggestions(localResults.slice(0, 8));
-      }
+      // Deux sources interrogées ensemble : notre catalogue, qui connaît ses
+      // lieux en détail, et la carte, qui connaît les villes, les rues et les
+      // commerces que nous n'avons pas encore. Aucune n'attend l'autre.
+      const [duCatalogue, deLaCarte] = await Promise.all([
+        poiService.searchGlobal(query).then(r => r ?? []).catch(() => [] as POI[]),
+        chercherDansLaCarte(query),
+      ]);
+
+      // Le filtrage local reprend la main quand le catalogue ne répond rien :
+      // c'est le comportement d'avant, conservé tel quel.
+      const lowerQuery = query.toLowerCase();
+      const catalogue = duCatalogue.length > 0
+        ? duCatalogue
+        : pois.filter(p =>
+            p.poi_name?.toLowerCase().includes(lowerQuery) ||
+            p.address_city?.toLowerCase().includes(lowerQuery) ||
+            p.poi_keywords?.some(k => k.toLowerCase().includes(lowerQuery))
+          );
+
+      // Nos lieux en tête, dans la limite de cinq, pour que la carte ne leur
+      // prenne jamais toute la liste.
+      const vus = new Set<string>();
+      const fusion = [...catalogue.slice(0, 5), ...deLaCarte].filter(p => {
+        if (!p.poi_id || vus.has(p.poi_id)) return false;
+        vus.add(p.poi_id);
+        return true;
+      });
+      setSuggestions(fusion.slice(0, 8));
     };
 
     const timer = setTimeout(fetchSuggestions, 300);
@@ -153,11 +175,13 @@ export const SearchInput = ({
                   suggestions.map(poi => (
                     <SuggestionItem
                       key={poi.poi_id}
-                      icon={<MapPin size={18} />}
+                      icon={estLieuCarte(poi.poi_id) ? <Map size={18} /> : <MapPin size={18} />}
                       title={poi.poi_name}
-                      subtitle={`${poi.poi_category} • ${poi.address_city}`}
+                      subtitle={estLieuCarte(poi.poi_id)
+                        ? [poi.address_city, "Lieu de la carte"].filter(Boolean).join(" • ")
+                        : `${poi.poi_category} • ${poi.address_city}`}
                       onClick={() => handleSelectPoi(poi)}
-                      isLocation
+                      isLocation={!estLieuCarte(poi.poi_id)}
                     />
                   ))
                 ) : (

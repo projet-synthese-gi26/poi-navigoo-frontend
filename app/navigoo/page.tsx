@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { TopLayout } from "@/components/navigation/TopLayout";
 import { Sidebar } from "@/components/sidebar/Sidebar";
 import { PoiDetailsSidebar } from "@/components/sidebar/POIDetailsSidebar";
+import { estLieuCarte } from "@/lib/maps/lieux";
 import { POI, Location, TransportMode } from "@/types";
 import { getRoute, calculateDistance } from "@/services/routingService";
 import { poiService } from "@/services/poiService";
@@ -255,9 +256,10 @@ export default function Home() {
     
     const safePoi = { ...poi, poi_images_urls: poi.poi_images_urls || [] };
     
-    // Enregistrer l'accès dans l'historique
+    // Enregistrer l'accès dans l'historique. Un lieu de la carte n'a pas de
+    // fiche chez nous : le backend rejetterait son identifiant.
     const user = authService.getSession();
-    if (user?.userId) {
+    if (user?.userId && !estLieuCarte(safePoi.poi_id)) {
       try {
         await userProfileService.createAccessLog({
           poiId: safePoi.poi_id,

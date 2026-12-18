@@ -221,7 +221,12 @@ function MapComponent({
   }, [isNavigating, userLocation]);
 
   const pins = useMemo(() => {
-    return pois.map((poi) => {
+    // Un lieu venu de la carte n'est pas dans notre catalogue : sans cette
+    // ligne, on volerait dessus sans rien y poser.
+    const aAfficher = selectedPoi && !pois.some(p => p.poi_id === selectedPoi.poi_id)
+      ? [...pois, selectedPoi]
+      : pois;
+    return aAfficher.map((poi) => {
       const lat = poi.location?.latitude ?? poi.latitude;
       const lng = poi.location?.longitude ?? poi.longitude;
       if (lat === undefined || lng === undefined || lat === 0) return null;
@@ -235,7 +240,7 @@ function MapComponent({
         />
       );
     }).filter(Boolean);
-  }, [pois, selectedPoi?.poi_id, onSelectPoi, handleHover]);
+  }, [pois, selectedPoi, onSelectPoi, handleHover]);
 
   // PAR CELUI-CI :
   const traveledPathGeoJSON = useMemo(() => {
