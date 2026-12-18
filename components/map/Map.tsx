@@ -123,10 +123,19 @@ function MapComponent({
     // État interne pour ne faire l'auto-zoom au chargement qu'une seule fois
   const [hasInitialCentered, setHasInitialCentered] = useState(false);
 
-  const [viewState, setViewState] = useState({
-    longitude: 11.516,
-    latitude: 3.866,
-    zoom: 13.5
+  const [viewState, setViewState] = useState(() => {
+    // La page d'accueil transmet la position déjà obtenue : la carte s'y pose
+    // d'emblée, sans attendre une seconde demande au navigateur. Sans elle, on
+    // garde Yaoundé en repli, le temps que le suivi aboutisse.
+    if (typeof window !== "undefined") {
+      const p = new URLSearchParams(window.location.search);
+      const lat = Number(p.get("lat"));
+      const lon = Number(p.get("lon"));
+      if (Number.isFinite(lat) && Number.isFinite(lon) && lat !== 0 && lon !== 0) {
+        return { longitude: lon, latitude: lat, zoom: 15 };
+      }
+    }
+    return { longitude: 11.516, latitude: 3.866, zoom: 13.5 };
   });
 
   const [hoveredPoi, setHoveredPoi] = useState<POI | null>(null);

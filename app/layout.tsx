@@ -28,8 +28,9 @@ export default function RootLayout({
 }>) {
   const pathname = usePathname();
   
-  // Pages sans navbar (carte principale, auth, admin)
-  const hideNavbar = ["/", "/signin", "/register", "/admin"].includes(pathname);
+  // Pages sans navbar : la carte plein écran et les parcours d'authentification.
+  // L'accueil, lui, la garde — c'est de là qu'on entre dans le reste du site.
+  const hideNavbar = ["/signin", "/register", "/admin"].includes(pathname);
   
   // Pages sans bouton flottant
   const hideFloatingButton = ["/signin", "/register", "/admin", "/add-poi"].includes(pathname);

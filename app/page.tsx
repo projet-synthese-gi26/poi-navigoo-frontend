@@ -1,6 +1,7 @@
 "use client";
 
 import { HeroSection } from "@/components/landing/HeroSection";
+import { AutourDeVous } from "@/components/landing/AutourDeVous";
 import { motion } from "framer-motion";
 import { 
   FileText, Mic, Star, MapPin, ArrowRight, ExternalLink, Plus, 
@@ -184,6 +185,7 @@ export default function LandingPage() {
       
       {/* Hero Section */}
       <HeroSection />
+      <AutourDeVous />
 
       {/* Section Blogs - Défilement horizontal continu */}
       <section className="py-12 bg-zinc-50 dark:bg-zinc-950 overflow-hidden">

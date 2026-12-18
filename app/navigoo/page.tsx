@@ -401,6 +401,16 @@ export default function Home() {
     console.log("🚀 Navigation démarrée");
   };
 
+  // La carte se pose là où l'on est, dès l'ouverture : le suivi démarre seul, et
+  // le navigateur garde la main sur le consentement. Un refus laisse simplement
+  // la carte sur son centre de repli.
+  useEffect(() => {
+    startTracking();
+    return () => stopTracking();
+    // Au montage seulement : relancer le suivi à chaque rendu le couperait.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleStopNavigation = () => {
     setIsNavigating(false);
     setTraveledPath([]);
