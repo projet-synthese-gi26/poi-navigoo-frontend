@@ -80,6 +80,31 @@ function voie(
   ];
 }
 
+
+/**
+ * Pictogramme d'un point d'intérêt, d'après sa classe OpenStreetMap. Les
+ * classes non couvertes retombent sur un repère neutre, dessiné en cercle.
+ */
+const PICTO: unknown = [
+  "match",
+  ["get", "class"],
+  ["restaurant", "fast_food", "cafe", "bar", "pub", "ice_cream"], "restaurant",
+  ["lodging", "hotel"], "hotel",
+  ["pharmacy"], "pharmacie",
+  ["hospital", "doctors", "clinic", "dentist"], "hopital",
+  ["school", "college", "university", "kindergarten", "library"], "ecole",
+  ["bank", "atm"], "banque",
+  ["fuel", "charging_station"], "essence",
+  ["grocery", "marketplace", "shop", "supermarket", "convenience"], "marche",
+  ["bus", "railway", "airport", "ferry_terminal", "taxi"], "transport",
+  ["place_of_worship"], "culte",
+  ["stadium", "pitch", "swimming_pool", "sports_centre"], "sport",
+  ["park", "garden", "playground"], "parc",
+  ["police", "fire_station"], "police",
+  ["post_office", "post_box"], "poste",
+  "",
+];
+
 function couches(): Couche[] {
   return [
     { id: "fond", type: "background", paint: { "background-color": PAPIER } },
@@ -296,19 +321,40 @@ function couches(): Couche[] {
       paint: { "text-color": TEXTE_PALE, "text-halo-color": HALO, "text-halo-width": 1.6 },
     },
     {
+      // Un repère neutre pour tout point d'intérêt, sous le pictogramme : les
+      // classes que la planche ne couvre pas restent ainsi visibles.
+      id: "reperes-interet",
+      type: "circle",
+      source: "base",
+      "source-layer": "poi",
+      minzoom: 15,
+      filter: ["<=", ["coalesce", ["get", "rank"], 99], 16],
+      paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 2, 18, 3.5],
+        "circle-color": "#8a8276",
+        "circle-stroke-color": HALO,
+        "circle-stroke-width": 1,
+      },
+    },
+    {
       id: "points-interet",
       type: "symbol",
       source: "base",
       "source-layer": "poi",
-      minzoom: 16,
-      filter: ["<=", ["get", "rank"], 12],
+      minzoom: 15,
+      filter: ["<=", ["coalesce", ["get", "rank"], 99], 16],
       layout: {
-        "text-field": ["coalesce", ["get", "name:fr"], ["get", "name"]],
+        "icon-image": PICTO,
+        "icon-size": ["interpolate", ["linear"], ["zoom"], 15, 0.8, 18, 1],
+        "icon-anchor": "bottom",
+        "icon-allow-overlap": false,
+        "text-field": ["step", ["zoom"], "", 16, ["coalesce", ["get", "name:fr"], ["get", "name"]]],
         "text-font": REGULIER,
         "text-size": 11,
         "text-anchor": "top",
-        "text-offset": [0, 0.7],
+        "text-offset": [0, 0.5],
         "text-max-width": 9,
+        "text-optional": true,
       },
       paint: { "text-color": TEXTE_PALE, "text-halo-color": HALO, "text-halo-width": 1.4 },
     },
@@ -391,6 +437,7 @@ export function styleYowyob(hote: string, attribution: string): Record<string, u
     // Absolues : dans son worker, MapLibre construit un objet URL sans base, et
     // un chemin seul y lève une erreur — la carte reste alors vide.
     glyphs: `https://${hote}/api/map/fonts/{fontstack}/{range}.pbf`,
+    sprite: `https://${hote}/api/map/sprite/sprites`,
     sources: {
       base: {
         type: "vector",
