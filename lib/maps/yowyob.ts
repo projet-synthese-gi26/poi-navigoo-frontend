@@ -1,5 +1,7 @@
 import "server-only";
 
+import { styleYowyob } from "./style-yowyob";
+
 /**
  * Accès à la Yowyob Location & Maps Platform (map.yowyob.com).
  *
@@ -58,6 +60,19 @@ async function enTetes(): Promise<Record<string, string>> {
   };
 }
 
+const MARTIN = `${(process.env.MAPS_BASE_URL ?? "https://map.yowyob.com").replace(/\/+$/, "")}/maas-martin`;
+
+/**
+ * Serveur de tuiles vectorielles : fond de carte et polices, sous son propre
+ * préfixe, derrière le même contrôle de clé.
+ */
+export async function appelMartin(chemin: string): Promise<Response> {
+  return fetch(`${MARTIN}${chemin}`, {
+    headers: { "X-Client-Id": CLIENT_ID, "X-Api-Key": API_KEY },
+    cache: "no-store",
+  });
+}
+
 export async function appelCarte(chemin: string, init: RequestInit = {}): Promise<Response> {
   return fetch(`${MAPS_API}${chemin}`, {
     ...init,
@@ -105,6 +120,20 @@ export const themeDeLaPlateforme = (vue: string) => THEMES[vue] ?? "LIGHT";
  * plateforme sans jamais voir la clé.
  */
 export async function styleDeCarte(vue: string): Promise<unknown> {
+  // Le style de la plateforme tient en treize couches et ne declare ni police
+  // ni icone : ses couches de texte sont inertes, la carte sort sans un nom.
+  const attribution = await attributionPlateforme(vue).catch(() => "© OpenStreetMap");
+  return styleYowyob(ORIGIN_HOST, attribution);
+}
+
+/** Mention des contributeurs, telle que la plateforme la declare. */
+async function attributionPlateforme(vue: string): Promise<string> {
+  const brut = (await stylePlateforme(vue)) as any;
+  const source = Object.values(brut?.sources ?? {})[0] as any;
+  return typeof source?.attribution === "string" ? source.attribution : "© OpenStreetMap";
+}
+
+async function stylePlateforme(vue: string): Promise<unknown> {
   const r = await appelCarte(`/tiles/styles/${themeDeLaPlateforme(vue)}`);
   if (!r.ok) {
     throw new Error(`Style « ${vue} » indisponible (${r.status})`);
